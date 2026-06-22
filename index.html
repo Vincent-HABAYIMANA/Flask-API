@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask API Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .endpoint {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .response {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e7f3ff;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+            display: none;
+        }
+        .response.show {
+            display: block;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .error {
+            color: #d32f2f;
+        }
+        .success {
+            color: #388e3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Flask API Tester</h1>
+
+        <!-- GET / -->
+        <div class="endpoint">
+            <h3>GET /</h3>
+            <button onclick="testGetRoot()">Test GET /</button>
+            <div id="response1" class="response">
+                <strong>Response:</strong> <span id="result1"></span>
+            </div>
+        </div>
+
+        <!-- GET /get_data -->
+        <div class="endpoint">
+            <h3>GET /get_data</h3>
+            <button onclick="testGetData()">Test GET /get_data</button>
+            <div id="response2" class="response">
+                <strong>Response:</strong> <span id="result2"></span>
+            </div>
+        </div>
+
+        <!-- POST /post_data -->
+        <div class="endpoint">
+            <h3>POST /post_data</h3>
+            <input type="text" id="nameInput" placeholder="Enter name" value="John">
+            <input type="text" id="ageInput" placeholder="Enter age" value="30">
+            <button onclick="testPostData()">Test POST /post_data</button>
+            <div id="response3" class="response">
+                <strong>Response:</strong> <span id="result3"></span>
+            </div>
+        </div>
+
+        <!-- PUT /put_data -->
+        <div class="endpoint">
+            <h3>PUT /put_data</h3>
+            <input type="text" id="putNameInput" placeholder="Enter name" value="Jane">
+            <input type="text" id="putAgeInput" placeholder="Enter age" value="25">
+            <button onclick="testPutData()">Test PUT /put_data</button>
+            <div id="response4" class="response">
+                <strong>Response:</strong> <span id="result4"></span>
+            </div>
+        </div>
+
+        <!-- DELETE /delete_data -->
+        <div class="endpoint">
+            <h3>DELETE /delete_data</h3>
+            <button onclick="testDeleteData()">Test DELETE /delete_data</button>
+            <div id="response5" class="response">
+                <strong>Response:</strong> <span id="result5"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        function testGetRoot() {
+            fetch(`${API_URL}/`)
+                .then(response => response.text())
+                .then(data => {
+                    showResponse('response1', 'result1', data, true);
+                })
+                .catch(error => {
+                    showResponse('response1', 'result1', 'Error: ' + error.message, false);
+                });
+        }
+
+        function testGetData() {
+            fetch(`${API_URL}/get_data`)
+                .then(response => response.json())
+                .then(data => {
+                    showResponse('response2', 'result2', JSON.stringify(data, null, 2), true);
+                })
+                .catch(error => {
+                    showResponse('response2', 'result2', 'Error: ' + error.message, false);
+                });
+        }
+
+        function testPostData() {
+            const name = document.getElementById('nameInput').value;
+            const age = document.getElementById('ageInput').value;
+            
+            const data = {
+                name: name,
+                age: parseInt(age)
+            };
+
+            fetch(`${API_URL}/post_data`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.text())
+                .then(data => {
+                    showResponse('response3', 'result3', data, true);
+                })
+                .catch(error => {
+                    showResponse('response3', 'result3', 'Error: ' + error.message, false);
+                });
+        }
+
+        function testPutData() {
+            const name = document.getElementById('putNameInput').value;
+            const age = document.getElementById('putAgeInput').value;
+            
+            const data = {
+                name: name,
+                age: parseInt(age)
+            };
+
+            fetch(`${API_URL}/put_data`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.text())
+                .then(data => {
+                    showResponse('response4', 'result4', data, true);
+                })
+                .catch(error => {
+                    showResponse('response4', 'result4', 'Error: ' + error.message, false);
+                });
+        }
+
+        function testDeleteData() {
+            fetch(`${API_URL}/delete_data`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+                .then(response => response.text())
+                .then(data => {
+                    showResponse('response5', 'result5', data, true);
+                })
+                .catch(error => {
+                    showResponse('response5', 'result5', 'Error: ' + error.message, false);
+                });
+        }
+
+        function showResponse(responseId, resultId, data, isSuccess) {
+            const responseDiv = document.getElementById(responseId);
+            const resultSpan = document.getElementById(resultId);
+            resultSpan.className = isSuccess ? 'success' : 'error';
+            resultSpan.textContent = data;
+            responseDiv.classList.add('show');
+        }
+    </script>
+</body>
+</html>
